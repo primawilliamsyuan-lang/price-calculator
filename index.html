@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black">
+    <meta name="apple-mobile-web-app-title" content="报价计算器">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="theme-color" content="#3498db">
+    <title>注塑机报价计算器</title>
+    <link rel="apple-touch-icon" sizes="180x180" href="https://img.icons8.com/color/96/000000/calculator.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="https://img.icons8.com/color/48/000000/calculator.png">
+    <link rel="shortcut icon" href="https://img.icons8.com/color/48/000000/calculator.png">
+    <link rel="manifest" href="./manifest.json">
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #e4e8f0 100%);
+            color: #333;
+            line-height: 1.6;
+            min-height: 100vh;
+            padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+        }
+        
+        .app-container {
+            max-width: 500px;
+            margin: 0 auto;
+            background: white;
+            min-height: 100vh;
+            box-shadow: 0 0 30px rgba(0,0,0,0.1);
+        }
+        
+        /* iOS安全区域适配 */
+        @supports (padding: max(0px)) {
+            body {
+                padding-left: max(15px, env(safe-area-inset-left));
+                padding-right: max(15px, env(safe-area-inset-right));
+            }
+        }
+        
+        .app-header {
+            background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
+            color: white;
+            padding: 25px 20px;
+            text-align: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 4px 20px rgba(52, 152, 219, 0.3);
+        }
+        
+        .app-header h1 {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 8px;
+            letter-spacing: 0.5px;
+        }
+        
+        .app-header p {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+        
+        .app-content {
+            padding: 20px;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            border: 1px solid #f0f0f0;
+        }
+        
+        .section-title {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+            font-size: 18px;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+        
+        .section-title i {
+            margin-right: 10px;
+            color: #3498db;
+            width: 24px;
+            text-align: center;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 10px;
+            font-size: 15px;
+            font-weight: 500;
+            color: #2c3e50;
+        }
+        
+        select, input {
+            width: 100%;
+            padding: 18px 16px;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            font-size: 16px;
+            background: white;
+            transition: all 0.3s;
+            -webkit-appearance: none;
+            appearance: none;
+        }
+        
+        select:focus, input:focus {
+            border-color: #3498db;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.2);
+        }
+        
+        .row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+        
+        .checkbox-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin-top: 10px;
+        }
+        
+        .checkbox-item {
+            display: flex;
+            align-items: center;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 12px;
+            border: 2px solid transparent;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+        
+        .checkbox-item.selected {
+            border-color: #3498db;
+            background: #e8f4fc;
+        }
+        
+        .checkbox-item input {
+            width: 20px;
+            height: 20px;
+            margin-right: 12px;
+            cursor: pointer;
+        }
+        
+        .checkbox-item label {
+            flex: 1;
+            margin: 0;
+            cursor: pointer;
+        }
+        
+        .price-tag {
+            font-size: 14px;
+            font-weight: 600;
+            color: #27ae60;
+            white-space: nowrap;
+        }
+        
+        .primary-btn {
+            background: linear-gradient(135deg, #2ecc71 0%, #27ae60 100%);
+            color: white;
+            border: none;
+            padding: 20px;
+            font-size: 18px;
+            font-weight: 600;
+            border-radius: 12px;
+            width: 100%;
+            margin: 25px 0;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 5px 15px rgba(46, 204, 113, 0.3);
+        }
+        
+        .primary-btn:active {
+            transform: translateY(2px);
+            box-shadow: 0 3px 10px rgba(46, 204, 113, 0.3);
+        }
+        
+        .results-section {
+            display: none;
+            animation: slideUp 0.4s ease;
+        }
+        
+        .results-section.show {
+            display: block;
+        }
+        
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .result-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .result-item {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            border: 1px solid #e0e0e0;
+        }
+        
+        .result-label {
+            font-size: 14px;
+            color: #7f8c8d;
+            margin-bottom: 8px;
+        }
+        
+        .result-value {
+            font-size: 20px;
+            font-weight: 700;
+        }
+        
+        .result-value.rmb {
+            color: #e74c3c;
+        }
+        
+        .result-value.usd {
+            color: #27ae60;
+        }
+        
+        .details-section {
+            margin-top: 25px;
+            padding-top: 20px;
+            border-top: 1px dashed #ddd;
+        }
+        
+        .detail-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        
+        .detail-item:last-child {
+            border-bottom: none;
+        }
+        
+        .detail-label {
+            font-size: 14px;
+            color: #7f8c8d;
+        }
+        
+        .detail-value {
+            font-size: 14px;
+            font-weight: 500;
+            text-align: right;
+        }
+        
+        /* Android特定优化 */
+        @media (prefers-color-scheme: dark) {
+            body {
+                background: #1a1a1a;
+                color: #e0e0e0;
+            }
+            
+            .app-container {
+                background: #2d2d2d;
+            }
+            
+            .card {
+                background: #333;
+                border-color: #444;
+            }
+            
+            select, input {
+                background: #333;
+                border-color: #555;
+                color: #e0e0e0;
+            }
+            
+            .checkbox-item {
+                background: #333;
+            }
+            
+            .section-title {
+                color: #e0e0e0;
+            }
+            
+            label {
+                color: #e0e0e0;
+            }
+        }
+        
+        /* 平板电脑优化 */
+        @media (min-width: 768px) {
+            .app-container {
+                max-width: 700px;
+                margin: 20px auto;
+                border-radius: 20px;
+                overflow: hidden;
+                min-height: calc(100vh - 40px);
+            }
+            
+            .checkbox-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+        
+        /* 手机横屏优化 */
+        @media (max-height: 500px) and (orientation: landscape) {
+            .app-container {
+                max-width: 100%;
+            }
+            
+            .app-content {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 20px;
+                padding: 15px;
+            }
+            
+            .results-section {
+                grid-column: span 2;
+            }
+        }
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <div class="app-container">
+        <header class="app-header">
+            <h1><i class="fas fa-calculator"></i> 注塑机报价计算器</h1>
+            <p>iOS/Android通用 · 离线可用 · 原生体验</p>
+        </header>
+        
+        <main class="app-content">
+            <!-- 配置卡片 -->
+            <div class="card">
+                <div class="section-title">
+                    <i class="fas fa-cogs"></i> 机器配置
+                </div>
+                
+                <div class="row">
+                    <div class="form-group">
+                        <label>压力 (T)</label>
+                        <select id="pressure">
+                            <option value="">选择压力</option>
+                            <!-- 动态生成 -->
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>长度 (mm)</label>
+                        <select id="length" disabled>
+                            <option value="">先选择压力</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="row">
+                    <div class="form-group">
+                        <label>轴数选配</label>
+                        <select id="axis">
+                            <option value='{"name":"4+1","price":0}'>4+1 (标准)</option>
+                            <!-- 动态生成 -->
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>系统选配</label>
+                        <select id="system">
+                            <option value='{"name":"DA53T","price":0}'>DA53T (标准)</option>
+                            <!-- 动态生成 -->
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label>保护选配 (可多选)</label>
+                    <div class="checkbox-grid" id="protection">
+                        <!-- 动态生成 -->
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 计算参数卡片 -->
+            <div class="card">
+                <div class="section-title">
+                    <i class="fas fa-sliders-h"></i> 计算参数
+                </div>
+                
+                <div class="row">
+                    <div class="form-group">
+                        <label>美元汇率</label>
+                        <input type="number" id="rate" value="6.9" placeholder="1 USD = ? CNY" min="0" step="0.01">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>利润率 (%)</label>
+                        <input type="number" id="margin" value="5" placeholder="输入利润率" min="0" max="100" step="0.1">
+                    </div>
+                </div>
+                
+                <button class="primary-btn" id="calculateBtn">
+                    <i class="fas fa-calculator"></i> 计算报价
+                </button>
+            </div>
+            
+            <!-- 计算结果 -->
+            <div class="card results-section" id="resultsSection">
+                <div class="section-title">
+                    <i class="fas fa-chart-line"></i> 计算结果
+                </div>
+                
+                <div class="result-grid">
+                    <div class="result-item">
+                        <div class="result-label">人民币总成本</div>
+                        <div class="result-value rmb" id="totalCNY">¥0.00</div>
+                    </div>
+                    
+                    <div class="result-item">
+                        <div class="result-label">美元总成本</div>
+                        <div class="result-value usd" id="costUSD">$0.00</div>
+                    </div>
+                    
+                    <div class="result-item">
+                        <div class="result-label">利润 (美元)</div>
+                        <div class="result-value" id="profitUSD">$0.00</div>
+                    </div>
+                    
+                    <div class="result-item">
+                        <div class="result-label">最终美元报价</div>
+                        <div class="result-value usd" id="finalUSD">$0.00</div>
+                    </div>
+                </div>
+                
+                <div class="details-section" id="detailsSection">
+                    <!-- 详细计算信息 -->
+                </div>
+            </div>
+            
+            <!-- 安装提示 -->
+            <div class="card" id="installPrompt" style="background: #e8f4fc; border-color: #3498db;">
+                <div class="section-title">
+                    <i class="fas fa-mobile-alt"></i> 安装为App
+                </div>
+                <p style="margin-bottom: 15px; color: #2c3e50; font-size: 14px;">
+                    为获得最佳体验，建议将此页面安装为App：
+                </p>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                    <div style="padding: 10px; background: white; border-radius: 8px;">
+                        <div style="font-weight: 600; color: #2c3e50; margin-bottom: 5px;">
+                            <i class="fab fa-apple"></i> iOS设备
+                        </div>
+                        <div style="font-size: 12px; color: #7f8c8d;">
+                            点击分享按钮 → 添加到主屏幕
+                        </div>
+                    </div>
+                    <div style="padding: 10px; background: white; border-radius: 8px;">
+                        <div style="font-weight: 600; color: #2c3e50; margin-bottom: 5px;">
+                            <i class="fab fa-android"></i> Android设备
+                        </div>
+                        <div style="font-size: 12px; color: #7f8c8d;">
+                            点击菜单按钮 → 添加到主屏幕
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // 数据配置
+        const basePriceData = [
+            { pressure: "40", length: "1600", price: 9.99 },
+            { pressure: "40", length: "2500", price: 11.14 },
+            { pressure: "63", length: "1600", price: 10.13 },
+            { pressure: "63", length: "2500", price: 11.31 },
+            { pressure: "63", length: "3200", price: 11.9 },
+            { pressure: "80", length: "2500", price: 12.06 },
+            { pressure: "80", length: "3200", price: 12.73 },
+            { pressure: "80", length: "4000", price: 13.57 },
+            { pressure: "100", length: "2500", price: 12.63 },
+            { pressure: "100", length: "3200", price: 13.35 },
+            { pressure: "100", length: "4000", price: 14.28 },
+            { pressure: "125", length: "2500", price: 12.97 },
+            { pressure: "125", length: "3200", price: 13.76 },
+            { pressure: "125", length: "4000", price: 14.62 },
+            { pressure: "160", length: "2500", price: 14.13 },
+            { pressure: "160", length: "3200", price: 14.92 },
+            { pressure: "160", length: "4000", price: 16.14 },
+            { pressure: "160", length: "6000", price: 23.95 },
+            { pressure: "200", length: "2500", price: 15.46 },
+            { pressure: "200", length: "3200", price: 16.85 },
+            { pressure: "200", length: "4000", price: 17.96 },
+            { pressure: "200", length: "6000", price: 25.81 },
+            { pressure: "250", length: "3200", price: 18.41 },
+            { pressure: "250", length: "4000", price: 19.67 },
+            { pressure: "250", length: "6000", price: 26.79 },
+            { pressure: "300", length: "3200", price: 20.5 },
+            { pressure: "300", length: "4000", price: 22.93 },
+            { pressure: "300", length: "6000", price: 29.33 },
+            { pressure: "400", length: "3200", price: 25.57 },
+            { pressure: "400", length: "4000", price: 27.51 },
+            { pressure: "400", length: "6000", price: 35.98 }
+        ];
+
+        const axisOptions = [
+            { name: "3+1", price: -0.4 },
+            { name: "4+1", price: 0 },
+            { name: "3+1+2", price: 0 },
+            { name: "6+1", price: 1.6 },
+            { name: "8+1", price: 3.2 }
+        ];
+
+        const systemOptions = [
+            { name: "DA53T", price: 0 },
+            { name: "DA58T", price: 2.8 },
+            { name: "DA66T", price: 4.5 },
+            { name: "DA69T", price: 8 },
+            { name: "SCS700", price: -2 },
+            { name: "SCS900", price: 1.2 },
+            { name: "ESA875", price: 4 },
+            { name: "国产", price: -2.5 }
+        ];
+
+        const protectionOptions = [
+            { name: "DSP", price: 1.4 },
+            { name: "MSD", price: 0.8 },
+            { name: "莱恩", price: 0.7 },
+            { name: "光幕(前)", price: 0.1 },
+            { name: "光幕(后)", price: 0.1 },
+            { name: "FINPRO（五点）", price: 0.8 }
+        ];
+
+        // DOM元素
+        const pressureSelect = document.getElementById('pressure');
+        const lengthSelect = document.getElementById('length');
+        const axisSelect = document.getElementById('axis');
+        const systemSelect = document.getElementById('system');
+        const protectionGrid = document.getElementById('protection');
+        const rateInput = document.getElementById('rate');
+        const marginInput = document.getElementById('margin');
+        const calculateBtn = document.getElementById('calculateBtn');
+        const resultsSection = document.getElementById('resultsSection');
+        const detailsSection = document.getElementById('detailsSection');
+        const installPrompt = document.getElementById('installPrompt');
+        
+        // 初始化
+        function initApp() {
+            // 初始化压力选项
+            const pressures = [...new Set(basePriceData.map(item => item.pressure))];
+            pressures.sort((a, b) => parseInt(a) - parseInt(b));
+            
+            pressures.forEach(pressure => {
+                const option = document.createElement('option');
+                option.value = pressure;
+                option.textContent = `${pressure}T`;
+                pressureSelect.appendChild(option);
+            });
+            
+            // 初始化轴数选项
+            axisOptions.forEach(option => {
+                const opt = document.createElement('option');
+                opt.value = JSON.stringify(option);
+                opt.textContent = `${option.name} ${formatPrice(option.price)}`;
+                axisSelect.appendChild(opt);
+            });
+            
+            // 初始化系统选项
+            systemOptions.forEach(option => {
+                const opt = document.createElement('option');
+                opt.value = JSON.stringify(option);
+                opt.textContent = `${option.name} ${formatPrice(option.price)}`;
+                systemSelect.appendChild(opt);
+            });
+            
+            // 初始化保护选配
+            protectionOptions.forEach(option => {
+                const div = document.createElement('div');
+                div.className = 'checkbox-item';
+                
+                const checkbox = document.createElement('input');
+                checkbox.type = 'checkbox';
+                checkbox.id = `prot_${option.name}`;
+                checkbox.value = JSON.stringify(option);
+                
+                const label = document.createElement('label');
+                label.htmlFor = `prot_${option.name}`;
+                label.textContent = option.name;
+                
+                const priceTag = document.createElement('span');
+                priceTag.className = 'price-tag';
+                priceTag.textContent = formatPrice(option.price);
+                
+                div.appendChild(checkbox);
+                div.appendChild(label);
+                div.appendChild(priceTag);
+                protectionGrid.appendChild(div);
+                
+                // 添加点击事件
+                div.addEventListener('click', function(e) {
+                    if (e.target.type !== 'checkbox') {
+                        checkbox.checked = !checkbox.checked;
+                    }
+                    div.classList.toggle('selected', checkbox.checked);
+                });
+            });
+            
+            // 检查是否已安装为PWA
+            if (window.matchMedia('(display-mode: standalone)').matches) {
+                installPrompt.style.display = 'none';
+            }
+        }
+        
+        // 价格格式化
+        function formatPrice(price) {
+            if (price >= 0) {
+                return `+${price.toFixed(1)}万`;
+            } else {
+                return `${price.toFixed(1)}万`;
+            }
+        }
+        
+        // 压力选择变化
+        pressureSelect.addEventListener('change', function() {
+            const selectedPressure = this.value;
+            
+            if (!selectedPressure) {
+                lengthSelect.innerHTML = '<option value="">选择压力</option>';
+                lengthSelect.disabled = true;
+                return;
+            }
+            
+            lengthSelect.innerHTML = '<option value="">选择长度</option>';
+            
+            const lengths = basePriceData
+                .filter(item => item.pressure === selectedPressure)
+                .map(item => item.length)
+                .sort((a, b) => parseInt(a) - parseInt(b));
+            
+            lengths.forEach(length => {
+                const option = document.createElement('option');
+                option.value = length;
+                option.textContent = `${length}mm`;
+                lengthSelect.appendChild(option);
+            });
+            
+            lengthSelect.disabled = false;
+        });
+        
+        // 计算报价
+        calculateBtn.addEventListener('click', function() {
+            const pressure = pressureSelect.value;
+            const length = lengthSelect.value;
+            const axis = JSON.parse(axisSelect.value);
+            const system = JSON.parse(systemSelect.value);
+            const rate = parseFloat(rateInput.value) || 6.9;
+            const margin = parseFloat(marginInput.value) || 5;
+            
+            if (!pressure || !length) {
+                alert('请选择压力和长度');
+                return;
+            }
+            
+            const baseItem = basePriceData.find(item => 
+                item.pressure === pressure && item.length === length
+            );
+            
+            if (!baseItem) {
+                alert('未找到对应的基础价格');
+                return;
+            }
+            
+            // 获取选中的保护选配
+            const selectedProtections = [];
+            const checkboxes = protectionGrid.querySelectorAll('input[type="checkbox"]:checked');
+            checkboxes.forEach(checkbox => {
+                selectedProtections.push(JSON.parse(checkbox.value));
+            });
+            
+            // 计算总成本
+            const protectionTotal = selectedProtections.reduce((sum, item) => sum + item.price, 0);
+            const totalCostWan = baseItem.price + axis.price + system.price + protectionTotal;
+            const totalCostCNY = totalCostWan * 10000;
+            const costUSD = totalCostCNY / rate;
+            const profitUSD = costUSD * (margin / 100);
+            const finalPriceUSD = costUSD + profitUSD;
+            
+            // 显示结果
+            displayResults(baseItem, axis, system, selectedProtections, totalCostCNY, costUSD, profitUSD, finalPriceUSD, rate, margin);
+        });
+        
+        // 显示结果
+        function displayResults(baseItem, axis, system, protections, totalCNY, costUSD, profitUSD, finalUSD, rate, margin) {
+            // 更新数值
+            document.getElementById('totalCNY').textContent = '¥' + totalCNY.toLocaleString('zh-CN', { minimumFractionDigits: 2 });
+            document.getElementById('costUSD').textContent = '$' + costUSD.toLocaleString('en-US', { minimumFractionDigits: 2 });
+            document.getElementById('profitUSD').textContent = '$' + profitUSD.toLocaleString('en-US', { minimumFractionDigits: 2 });
+            document.getElementById('finalUSD').textContent = '$' + finalUSD.toLocaleString('en-US', { minimumFractionDigits: 2 });
+            
+            // 显示结果区域
+            resultsSection.classList.add('show');
+            
+            // 更新详细计算
+            let detailsHTML = '<div class="detail-item"><div class="detail-label">机器型号</div><div class="detail-value">' + 
+                baseItem.pressure + 'T/' + baseItem.length + 'mm</div></div>';
+            detailsHTML += '<div class="detail-item"><div class="detail-label">基础价格</div><div class="detail-value">' + 
+                baseItem.price.toFixed(2) + ' 万</div></div>';
+            detailsHTML += '<div class="detail-item"><div class="detail-label">轴数选配</div><div class="detail-value">' + 
+                axis.name + ' ' + formatPrice(axis.price) + '</div></div>';
+            detailsHTML += '<div class="detail-item"><div class="detail-label">系统选配</div><div class="detail-value">' + 
+                system.name + ' ' + formatPrice(system.price) + '</div></div>';
+            
+            if (protections.length > 0) {
+                const protectionNames = protections.map(p => p.name).join(', ');
+                const protectionTotal = protections.reduce((sum, p) => sum + p.price, 0);
+                detailsHTML += '<div class="detail-item"><div class="detail-label">保护选配</div><div class="detail-value">' + 
+                    protectionNames + ' (' + formatPrice(protectionTotal) + ')</div></div>';
+            }
+            
+            detailsHTML += '<div class="detail-item"><div class="detail-label">美元汇率</div><div class="detail-value">' + 
+                rate.toFixed(2) + '</div></div>';
+            detailsHTML += '<div class="detail-item"><div class="detail-label">利润率</div><div class="detail-value">' + 
+                margin + '%</div></div>';
+            
+            detailsSection.innerHTML = detailsHTML;
+            
+            // 滚动到结果
+            resultsSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+        
+        // 离线检测
+        window.addEventListener('online', function() {
+            console.log('应用恢复在线状态');
+        });
+        
+        window.addEventListener('offline', function() {
+            console.log('应用进入离线状态，部分功能可能受限');
+        });
+        
+        // PWA安装提示
+        let deferredPrompt;
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            installPrompt.style.display = 'block';
+            
+            const installButton = document.createElement('button');
+            installButton.className = 'primary-btn';
+            installButton.innerHTML = '<i class="fas fa-download"></i> 安装为App';
+            installButton.addEventListener('click', () => {
+                deferredPrompt.prompt();
+                deferredPrompt.userChoice.then((choiceResult) => {
+                    if (choiceResult.outcome === 'accepted') {
+                        console.log('用户已安装应用');
+                        installPrompt.style.display = 'none';
+                    }
+                    deferredPrompt = null;
+                });
+            });
+            
+            installPrompt.querySelector('.details-section').appendChild(installButton);
+        });
+        
+        // 初始化应用
+        document.addEventListener('DOMContentLoaded', initApp);
+        
+        // 防止iOS橡皮筋效果
+        document.addEventListener('touchmove', function(e) {
+            if (e.target.type === 'range') return;
+            e.preventDefault();
+        }, { passive: false });
+    </script>
+</body>
+</html>
